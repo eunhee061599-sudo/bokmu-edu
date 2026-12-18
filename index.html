@@ -689,7 +689,7 @@
         const timer = setTimeout(() => {
           try { controller.abort(); } catch (_) {}
           finish(false);
-        }, 12000);
+        }, 30000);
         try {
           fetch(SHEET_ENDPOINT, {
             method: "POST",
