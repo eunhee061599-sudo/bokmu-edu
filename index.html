@@ -342,15 +342,15 @@
     <!-- 1단계: 본인 확인 -->
     <section class="card" id="stepAuth">
       <h2 class="card-title">본인 확인</h2>
-      <p class="card-desc">성명과 인증번호를 입력하면 바로 복무교육이 시작됩니다.</p>
+      <p class="card-desc">소속(과·동)과 성명을 입력하면 바로 복무교육이 시작됩니다.</p>
       <div class="fields">
+        <div class="field-group">
+          <label for="userDept">소속(과·동)</label>
+          <input id="userDept" type="text" placeholder="예: 복지정책과, 효자1동" autocomplete="organization" />
+        </div>
         <div class="field-group">
           <label for="userName">성명</label>
           <input id="userName" type="text" placeholder="예: 홍길동" autocomplete="name" />
-        </div>
-        <div class="field-group">
-          <label for="authCode">인증번호</label>
-          <input id="authCode" type="text" inputmode="numeric" placeholder="예: 1234" />
         </div>
       </div>
       <div id="authError" class="msg-banner msg-err hidden"></div>
@@ -401,15 +401,16 @@
         <span class="cert-badge">이수 완료</span>
       </div>
       <p class="card-desc">교육 이수 처리가 완료되었습니다.</p>
+      <div id="submitNotice" class="msg-banner msg-ok hidden" role="status" aria-live="polite"></div>
 
       <div class="cert-rows">
         <div class="cert-row">
-          <span class="cert-label">성명</span>
-          <span class="cert-val" id="certName">-</span>
+          <span class="cert-label">소속(과·동)</span>
+          <span class="cert-val" id="certDept">-</span>
         </div>
         <div class="cert-row">
-          <span class="cert-label">인증번호</span>
-          <span class="cert-val" id="certCode">-</span>
+          <span class="cert-label">성명</span>
+          <span class="cert-val" id="certName">-</span>
         </div>
         <div class="cert-row">
           <span class="cert-label">교육 과정</span>
@@ -443,8 +444,8 @@
     const stepWatch = document.getElementById("stepWatch");
     const stepCert = document.getElementById("stepCert");
 
+    const userDeptInput = document.getElementById("userDept");
     const userNameInput = document.getElementById("userName");
-    const authCodeInput = document.getElementById("authCode");
     const authError = document.getElementById("authError");
     const startBtn = document.getElementById("startBtn");
 
@@ -460,17 +461,20 @@
     const watchDoneMsg = document.getElementById("watchDoneMsg");
     const completeBtn = document.getElementById("completeBtn");
 
+    const certDept = document.getElementById("certDept");
     const certName = document.getElementById("certName");
-    const certCode = document.getElementById("certCode");
     const certTime = document.getElementById("certTime");
     const certId = document.getElementById("certId");
+    const submitNotice = document.getElementById("submitNotice");
     const certPrint = document.getElementById("certPrint");
     const rewatchBtn = document.getElementById("rewatchBtn");
     const newLearnerBtn = document.getElementById("newLearnerBtn");
 
     const SEEK_TOLERANCE = 1.5;
+    const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdYTOWaFjJmp9pNV-7wJcM4Pg5ipLkmhUM4rrX14bXiIW_gKSdLDpmivFr_PuYg0la/exec";
+    const COURSE_NAME = "사회복무요원 복무수칙";
 
-    let currentLearner = { name: "", code: "" };
+    let currentLearner = { dept: "", name: "" };
     let maxWatched = 0;
     let videoCompleted = false;
     let noticeTimer = null;
@@ -538,24 +542,24 @@
     }
 
     startBtn.addEventListener("click", () => {
+      const dept = userDeptInput.value.trim();
       const name = userNameInput.value.trim();
-      const code = authCodeInput.value.trim();
+      if (!dept) {
+        authError.textContent = "소속(과·동)을 입력해 주세요.";
+        authError.classList.remove("hidden");
+        userDeptInput.focus();
+        return;
+      }
       if (!name) {
         authError.textContent = "성명을 입력해 주세요.";
         authError.classList.remove("hidden");
         userNameInput.focus();
         return;
       }
-      if (!code) {
-        authError.textContent = "인증번호를 입력해 주세요.";
-        authError.classList.remove("hidden");
-        authCodeInput.focus();
-        return;
-      }
       authError.classList.add("hidden");
-      currentLearner = { name, code };
+      currentLearner = { dept, name };
       displayLearner.textContent = name;
-      displayCode.textContent = " · 인증번호 " + code;
+      displayCode.textContent = " · 소속(과·동) " + dept;
 
       resetWatchState();
       updateProgressUI();
@@ -641,15 +645,71 @@
       const id = "EDU-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" +
         String(1000 + (rand[0] % 9000));
 
+      certDept.textContent = currentLearner.dept;
       certName.textContent = currentLearner.name;
-      certCode.textContent = currentLearner.code;
       certTime.textContent = timeText;
       certId.textContent = id;
 
       eduVideo.pause();
       setStep(3);
       window.scrollTo(0, 0);
+
+      const payload = {
+        completedAt: timeText,
+        department: currentLearner.dept,
+        name: currentLearner.name,
+        certId: id,
+        course: COURSE_NAME
+      };
+
+      submitNotice.className = "msg-banner msg-ok";
+      submitNotice.textContent = "이수 내역을 담당자 명단에 등록하는 중입니다...";
+      submitNotice.classList.remove("hidden");
+
+      sendAttendance(payload).then((ok) => {
+        if (ok) {
+          submitNotice.className = "msg-banner msg-ok";
+          submitNotice.textContent = "이수 내역이 담당자 명단에 자동 등록되었습니다. 아래 확인증은 본인 보관용입니다.";
+        } else {
+          submitNotice.className = "msg-banner msg-warn";
+          submitNotice.textContent = "자동 등록 연결이 지연되어 화면을 캡처해 담당자에게 제출해 주세요.";
+        }
+      });
     });
+
+    function sendAttendance(payload) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          resolve(ok);
+        };
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+          try { controller.abort(); } catch (_) {}
+          finish(false);
+        }, 12000);
+        try {
+          fetch(SHEET_ENDPOINT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          }).then(() => {
+            clearTimeout(timer);
+            finish(true);
+          }).catch(() => {
+            clearTimeout(timer);
+            finish(false);
+          });
+        } catch (_) {
+          clearTimeout(timer);
+          finish(false);
+        }
+      });
+    }
 
     certPrint.addEventListener("click", () => {
       window.print();
@@ -668,8 +728,8 @@
 
     newLearnerBtn.addEventListener("click", () => {
       resetWatchState();
+      userDeptInput.value = "";
       userNameInput.value = "";
-      authCodeInput.value = "";
       setStep(1);
       window.scrollTo(0, 0);
     });
