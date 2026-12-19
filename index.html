@@ -270,7 +270,100 @@
       line-height: 1.5;
     }
 
-    /* ── 3단계: 이수확인증 (공식 수료증 스타일) ── */
+    /* ── 3단계: 온라인 이해도 평가 (O/X 퀴즈) ── */
+    .quiz-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .q-item {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--fill);
+      transition: background 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    .q-item.is-wrong {
+      background: var(--red-bg);
+      box-shadow: inset 0 0 0 1.5px var(--red);
+    }
+    .q-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .q-text { min-width: 0; }
+    .q-num {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 999px;
+      background: var(--key);
+      color: var(--on-key);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .q-item.is-wrong .q-num {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+    .q-options {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .q-opt {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+    .q-opt input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+    .q-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: inset 0 0 0 1.5px rgb(127 127 127 / .22);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      transition: transform 120ms ease-out, background 120ms ease-out, box-shadow 120ms ease-out;
+    }
+    .q-opt:active .q-btn { transform: scale(.97); }
+    .q-opt input[type="radio"]:checked + .q-btn {
+      background: var(--key);
+      color: var(--on-key);
+      box-shadow: inset 0 0 0 1.5px var(--key);
+    }
+    .q-opt input[type="radio"]:focus-visible + .q-btn {
+      outline: 2px solid var(--key);
+      outline-offset: 2px;
+    }
+    .q-opt input[type="radio"]:disabled + .q-btn { opacity: .45; cursor: not-allowed; }
+
+    /* ── 4단계: 이수확인증 (공식 수료증 스타일) ── */
     #stepCert.card {
       background: transparent;
       padding: 0;
@@ -516,7 +609,7 @@
       html, body { background: #FFFFFF !important; }
       body { padding: 0; }
       .wrap { max-width: none; gap: 0; }
-      .header, #stepAuth, #stepWatch, .no-print, #submitNotice { display: none !important; }
+      .header, #stepAuth, #stepWatch, #stepQuiz, .no-print, #submitNotice { display: none !important; }
       #stepCert.card { background: transparent; padding: 0; box-shadow: none; border-radius: 0; }
       .cert-frame {
         max-width: 180mm;
@@ -539,7 +632,7 @@
         <h1>사회복무요원 복무교육</h1>
         <p class="subtitle">사회복무요원이 반드시 알아야 할 복무수칙</p>
       </div>
-      <span class="step-pill" id="stepPill">1 / 3 본인 확인</span>
+      <span class="step-pill" id="stepPill">1 / 4 본인 확인</span>
     </div>
 
     <!-- 1단계: 본인 확인 -->
@@ -589,15 +682,66 @@
 
       <div id="watchNotice" class="msg-banner msg-warn hidden" role="status" aria-live="polite"></div>
       <div id="watchDoneMsg" class="msg-banner msg-ok hidden">
-        교육 시청을 모두 마쳤습니다. 아래 버튼을 눌러 이수를 완료하세요.
+        교육 시청을 모두 마쳤습니다. 아래 <strong>퀴즈 풀기</strong> 버튼을 눌러 온라인 이해도 평가로 이동하세요.
       </div>
 
       <div class="actions">
-        <button class="btn btn-primary" id="completeBtn" type="button" disabled>이수 완료하기</button>
+        <button class="btn btn-primary" id="completeBtn" type="button" disabled>퀴즈 풀기</button>
       </div>
     </section>
 
-    <!-- 3단계: 이수 확인증 -->
+    <!-- 3단계: 온라인 이해도 평가 (O/X 퀴즈) -->
+    <section class="card hidden" id="stepQuiz" aria-labelledby="quizTitle">
+      <h2 class="card-title" id="quizTitle">온라인 이해도 평가</h2>
+      <p class="card-desc">영상에서 배운 복무수칙을 확인하는 O/X 퀴즈입니다. 5문항을 모두 맞히면 이수 확인증이 발급됩니다.</p>
+
+      <ol class="quiz-list">
+        <li class="q-item" data-q="1" data-answer="O">
+          <div class="q-head"><span class="q-num" aria-hidden="true">1</span><span class="q-text" id="qText1">사회복무는 국가에 대한 병역의무를 이행하는 과정이다.</span></div>
+          <div class="q-options" role="group" aria-labelledby="qText1">
+            <label class="q-opt"><input type="radio" name="quiz1" value="O" /><span class="q-btn">O</span></label>
+            <label class="q-opt"><input type="radio" name="quiz1" value="X" /><span class="q-btn">X</span></label>
+          </div>
+        </li>
+        <li class="q-item" data-q="2" data-answer="X">
+          <div class="q-head"><span class="q-num" aria-hidden="true">2</span><span class="q-text" id="qText2">개인적인 사정으로 근무시간을 임의로 변경해도 된다.</span></div>
+          <div class="q-options" role="group" aria-labelledby="qText2">
+            <label class="q-opt"><input type="radio" name="quiz2" value="O" /><span class="q-btn">O</span></label>
+            <label class="q-opt"><input type="radio" name="quiz2" value="X" /><span class="q-btn">X</span></label>
+          </div>
+        </li>
+        <li class="q-item" data-q="3" data-answer="X">
+          <div class="q-head"><span class="q-num" aria-hidden="true">3</span><span class="q-text" id="qText3">병가 증빙서류 제출이 면제되면 병가 허가도 받을 필요가 없다.</span></div>
+          <div class="q-options" role="group" aria-labelledby="qText3">
+            <label class="q-opt"><input type="radio" name="quiz3" value="O" /><span class="q-btn">O</span></label>
+            <label class="q-opt"><input type="radio" name="quiz3" value="X" /><span class="q-btn">X</span></label>
+          </div>
+        </li>
+        <li class="q-item" data-q="4" data-answer="O">
+          <div class="q-head"><span class="q-num" aria-hidden="true">4</span><span class="q-text" id="qText4">겸직허가를 받았더라도 정상적인 복무에 지장을 주면 허가가 취소될 수 있다.</span></div>
+          <div class="q-options" role="group" aria-labelledby="qText4">
+            <label class="q-opt"><input type="radio" name="quiz4" value="O" /><span class="q-btn">O</span></label>
+            <label class="q-opt"><input type="radio" name="quiz4" value="X" /><span class="q-btn">X</span></label>
+          </div>
+        </li>
+        <li class="q-item" data-q="5" data-answer="O">
+          <div class="q-head"><span class="q-num" aria-hidden="true">5</span><span class="q-text" id="qText5">AI로 허위 진료확인서·진단서를 만들어 제출하면 형법 제231조(사문서 위조·변조) 및 제234조(위조사문서 행사)에 따라 5년 이하의 징역 또는 1천만 원 이하의 벌금에 처할 수 있다.</span></div>
+          <div class="q-options" role="group" aria-labelledby="qText5">
+            <label class="q-opt"><input type="radio" name="quiz5" value="O" /><span class="q-btn">O</span></label>
+            <label class="q-opt"><input type="radio" name="quiz5" value="X" /><span class="q-btn">X</span></label>
+          </div>
+        </li>
+      </ol>
+
+      <div id="quizError" class="msg-banner msg-err hidden" role="alert" aria-live="assertive"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="quizSubmitBtn" type="button">정답 확인 및 이수 완료하기</button>
+        <button class="btn btn-secondary" id="quizBackBtn" type="button">영상 다시 보기</button>
+      </div>
+    </section>
+
+    <!-- 4단계: 이수 확인증 -->
     <section class="card hidden" id="stepCert">
       <div id="submitNotice" class="msg-banner msg-ok hidden" role="status" aria-live="polite"></div>
 
@@ -699,6 +843,7 @@
     const stepPill = document.getElementById("stepPill");
     const stepAuth = document.getElementById("stepAuth");
     const stepWatch = document.getElementById("stepWatch");
+    const stepQuiz = document.getElementById("stepQuiz");
     const stepCert = document.getElementById("stepCert");
 
     const userDeptInput = document.getElementById("userDept");
@@ -717,6 +862,11 @@
     const watchNotice = document.getElementById("watchNotice");
     const watchDoneMsg = document.getElementById("watchDoneMsg");
     const completeBtn = document.getElementById("completeBtn");
+
+    const quizItems = Array.from(document.querySelectorAll("#stepQuiz .q-item"));
+    const quizError = document.getElementById("quizError");
+    const quizSubmitBtn = document.getElementById("quizSubmitBtn");
+    const quizBackBtn = document.getElementById("quizBackBtn");
 
     const certDept = document.getElementById("certDept");
     const certName = document.getElementById("certName");
@@ -757,16 +907,20 @@
     function setStep(step) {
       stepAuth.classList.add("hidden");
       stepWatch.classList.add("hidden");
+      stepQuiz.classList.add("hidden");
       stepCert.classList.add("hidden");
       if (step === 1) {
         stepAuth.classList.remove("hidden");
-        stepPill.textContent = "1 / 3 본인 확인";
+        stepPill.textContent = "1 / 4 본인 확인";
       } else if (step === 2) {
         stepWatch.classList.remove("hidden");
-        stepPill.textContent = "2 / 3 영상 시청";
+        stepPill.textContent = "2 / 4 영상 시청";
+      } else if (step === 3) {
+        stepQuiz.classList.remove("hidden");
+        stepPill.textContent = "3 / 4 이해도 확인";
       } else {
         stepCert.classList.remove("hidden");
-        stepPill.textContent = "3 / 3 이수 완료";
+        stepPill.textContent = "4 / 4 이수 완료";
       }
     }
 
@@ -799,6 +953,15 @@
       try { eduVideo.currentTime = 0; } catch (_) {}
     }
 
+    function resetQuizState() {
+      quizItems.forEach((item) => {
+        item.classList.remove("is-wrong");
+        item.querySelectorAll('input[type="radio"]').forEach((radio) => { radio.checked = false; });
+      });
+      quizError.textContent = "";
+      quizError.classList.add("hidden");
+    }
+
     startBtn.addEventListener("click", () => {
       const dept = userDeptInput.value.trim();
       const name = userNameInput.value.trim();
@@ -820,6 +983,7 @@
       displayCode.textContent = " · 소속(과·동) " + dept;
 
       resetWatchState();
+      resetQuizState();
       updateProgressUI();
       setStep(2);
       enforceRate();
@@ -889,6 +1053,57 @@
 
     completeBtn.addEventListener("click", () => {
       if (!videoCompleted) return;
+      eduVideo.pause();
+      setStep(3);
+      window.scrollTo(0, 0);
+    });
+
+    stepQuiz.addEventListener("change", (event) => {
+      const item = event.target.closest(".q-item");
+      if (item) item.classList.remove("is-wrong");
+      quizError.textContent = "";
+      quizError.classList.add("hidden");
+    });
+
+    quizSubmitBtn.addEventListener("click", () => {
+      const unanswered = [];
+      const wrong = [];
+      quizItems.forEach((item) => {
+        const num = item.dataset.q;
+        const picked = item.querySelector('input[type="radio"]:checked');
+        const isWrong = Boolean(picked) && picked.value !== item.dataset.answer;
+        item.classList.toggle("is-wrong", isWrong);
+        if (!picked) {
+          unanswered.push(num);
+        } else if (isWrong) {
+          wrong.push(num);
+        }
+      });
+
+      if (unanswered.length || wrong.length) {
+        const parts = [];
+        if (unanswered.length) parts.push("답하지 않은 문항: " + unanswered.join(", ") + "번");
+        if (wrong.length) parts.push("오답 문항: " + wrong.join(", ") + "번");
+        quizError.textContent = parts.join(" · ") +
+          ". 모든 문항을 다시 확인해 주세요. 5문항을 모두 맞혀야 이수 확인증이 발급됩니다.";
+        quizError.classList.remove("hidden");
+        if (typeof quizError.scrollIntoView === "function") {
+          quizError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+
+      quizError.textContent = "";
+      quizError.classList.add("hidden");
+      completeCourse();
+    });
+
+    quizBackBtn.addEventListener("click", () => {
+      setStep(2);
+      window.scrollTo(0, 0);
+    });
+
+    function completeCourse() {
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       const timeText =
@@ -911,7 +1126,7 @@
         now.getFullYear() + "년 " + pad(now.getMonth() + 1) + "월 " + pad(now.getDate()) + "일";
 
       eduVideo.pause();
-      setStep(3);
+      setStep(4);
       window.scrollTo(0, 0);
 
       const payload = {
@@ -935,7 +1150,7 @@
           submitNotice.textContent = "자동 등록 연결이 지연되어 화면을 캡처해 담당자에게 제출해 주세요.";
         }
       });
-    });
+    }
 
     function sendAttendance(payload) {
       return new Promise((resolve) => {
@@ -977,6 +1192,7 @@
 
     rewatchBtn.addEventListener("click", () => {
       resetWatchState();
+      resetQuizState();
       setStep(2);
       try { eduVideo.currentTime = 0; } catch (_) {}
       updateProgressUI();
@@ -988,6 +1204,7 @@
 
     newLearnerBtn.addEventListener("click", () => {
       resetWatchState();
+      resetQuizState();
       userDeptInput.value = "";
       userNameInput.value = "";
       setStep(1);
