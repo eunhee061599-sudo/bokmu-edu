@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>사회복무요원 복무교육</title>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <style>
     :root {
       --ground: #F6F7F9;
@@ -267,48 +270,237 @@
       line-height: 1.5;
     }
 
-    .cert-head {
+    /* ── 3단계: 이수확인증 (공식 수료증 스타일) ── */
+    #stepCert.card {
+      background: transparent;
+      padding: 0;
+    }
+    #stepCert #submitNotice { margin: 0 0 12px; }
+
+    .cert-frame {
+      position: relative;
+      background: #FFFFFF;
+      color: #14181F;
+      border: 2px solid #1B365D;
+      border-radius: 6px;
+      padding: 5px;
+      box-shadow: 0 18px 40px -24px rgb(27 54 93 / .45), 0 2px 6px rgb(27 54 93 / .08);
+      font-family: Pretendard, "Pretendard Variable", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .cert-inner {
+      position: relative;
+      border: 1px solid #C8A96E;
+      border-radius: 2px;
+      background: #FFFFFF;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .cert-band {
+      height: 8px;
+      background: linear-gradient(90deg, #142A47 0%, #1B365D 52%, #2A5183 100%);
+      border-bottom: 1px solid #C8A96E;
+    }
+    .cert-watermark {
+      position: absolute;
+      inset: 9px 0 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .075;
+    }
+    .cert-watermark svg { display: block; width: 100%; height: 100%; }
+    .cert-body {
+      position: relative;
+      z-index: 1;
+      padding: clamp(18px, 4.5vw, 28px) clamp(16px, 5vw, 32px) clamp(16px, 4.5vw, 26px);
+    }
+
+    .cert-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cert-no {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: #51607A;
+      white-space: nowrap;
     }
     .cert-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 5px 12px 5px 10px;
       border-radius: 999px;
-      background: var(--green-bg);
-      color: var(--green);
-      font-size: 13px;
+      background: #1B365D;
+      color: #FFFFFF;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: .08em;
+      white-space: nowrap;
+      box-shadow: inset 0 0 0 1px rgb(200 169 110 / .55);
     }
-    .cert-rows {
+    .cert-badge svg { color: #E4CB98; flex: 0 0 auto; }
+
+    .cert-heading {
+      text-align: center;
+      margin-top: clamp(10px, 3vw, 18px);
+    }
+    .cert-title {
+      margin: 0;
+      font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", "바탕", Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(26px, 7.2vw, 34px);
+      line-height: 1.25;
+      letter-spacing: .12em;
+      text-indent: .12em;
+      color: #1B365D;
+    }
+    .cert-subtitle {
+      margin: 8px 0 0;
+      font-size: clamp(13px, 3.6vw, 15px);
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-indent: .16em;
+      color: #56637A;
+    }
+    .cert-ornament {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 10px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--fill);
+      margin: 14px auto 0;
+      max-width: 320px;
+      color: #C8A96E;
     }
-    .cert-row {
+    .cert-ornament span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgb(200 169 110 / 0), #C8A96E);
+    }
+    .cert-ornament span:last-child {
+      background: linear-gradient(90deg, #C8A96E, rgb(200 169 110 / 0));
+    }
+    .cert-ornament i {
+      width: 7px;
+      height: 7px;
+      background: #C8A96E;
+      transform: rotate(45deg);
+      flex: 0 0 auto;
+    }
+
+    .cert-table {
+      width: 100%;
+      margin-top: clamp(14px, 4vw, 22px);
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1px solid #C6D0DE;
+      border-top: 2px solid #1B365D;
+      border-bottom: 2px solid #1B365D;
+      background: rgb(255 255 255 / .72);
+    }
+    .cert-table th,
+    .cert-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #DDE4ED;
+      vertical-align: middle;
+      text-align: center;
+    }
+    .cert-col-label { width: 112px; }
+    @media (max-width: 420px) {
+      .cert-col-label { width: 86px; }
+    }
+    .cert-table th {
+      background: #F2F5F9;
+      border-right: 1px solid #DDE4ED;
+      color: #1B365D;
+      font-size: clamp(12px, 3.3vw, 13px);
+      font-weight: 700;
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
+    .cert-table td {
+      color: #14181F;
+      font-size: clamp(13.5px, 3.8vw, 15.5px);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .cert-table tr:last-child th,
+    .cert-table tr:last-child td { border-bottom: 0; }
+    #certDept, #certName { font-weight: 700; }
+    #certTime { letter-spacing: .01em; }
+
+    .cert-confirm {
+      margin: clamp(16px, 4vw, 22px) 0 0;
+      text-align: center;
+      font-size: clamp(13.5px, 3.7vw, 15.5px);
+      line-height: 1.9;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      color: #222A37;
+      text-wrap: balance;
+    }
+    .cert-date {
+      margin: 10px 0 0;
+      text-align: center;
+      font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", "바탕", Georgia, serif;
+      font-size: clamp(15px, 4vw, 17px);
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: #1B365D;
+    }
+    .cert-foot {
       display: flex;
+      align-items: flex-end;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 14px;
+      gap: clamp(10px, 3vw, 18px);
+      margin-top: clamp(12px, 3.5vw, 18px);
+      padding-top: clamp(12px, 3.5vw, 16px);
+      border-top: 1px solid rgb(200 169 110 / .55);
     }
-    .cert-label { color: var(--quiet); flex-shrink: 0; }
-    .cert-val { font-weight: 600; text-align: right; }
+    .cert-logo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(62%, 236px);
+      object-fit: contain;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .cert-seal {
+      flex: 0 0 auto;
+      width: clamp(66px, 19vw, 88px);
+      aspect-ratio: 1;
+      transform: rotate(-6deg);
+      opacity: .9;
+      margin-right: clamp(0px, 1vw, 4px);
+    }
+    .cert-seal svg { display: block; width: 100%; height: 100%; }
+
     .cert-guide {
-      margin: 14px 0 0;
+      margin: 14px 2px 0;
       font-size: 13px;
       color: var(--quiet);
       line-height: 1.55;
+      text-align: center;
+    }
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     @media print {
+      @page { size: A4 portrait; margin: 12mm; }
       :root {
         --ground: #FFFFFF;
         --card: #FFFFFF;
@@ -321,11 +513,22 @@
         --green: #16A34A;
         --green-bg: rgb(22 163 74 / .12);
       }
-      body { padding: 0; background: #FFFFFF; }
-      .wrap { max-width: none; }
-      .header, #stepAuth, #stepWatch, .no-print { display: none !important; }
-      #stepCert.card { box-shadow: none; padding: 24px 8px; }
-      #certPrint { display: none !important; }
+      html, body { background: #FFFFFF !important; }
+      body { padding: 0; }
+      .wrap { max-width: none; gap: 0; }
+      .header, #stepAuth, #stepWatch, .no-print, #submitNotice { display: none !important; }
+      #stepCert.card { background: transparent; padding: 0; box-shadow: none; border-radius: 0; }
+      .cert-frame {
+        max-width: 180mm;
+        margin: 0 auto;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .cert-frame, .cert-frame * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
@@ -396,41 +599,95 @@
 
     <!-- 3단계: 이수 확인증 -->
     <section class="card hidden" id="stepCert">
-      <div class="cert-head">
-        <h2 class="card-title" style="margin:0;">이수 확인증</h2>
-        <span class="cert-badge">이수 완료</span>
-      </div>
-      <p class="card-desc">교육 이수 처리가 완료되었습니다.</p>
       <div id="submitNotice" class="msg-banner msg-ok hidden" role="status" aria-live="polite"></div>
 
-      <div class="cert-rows">
-        <div class="cert-row">
-          <span class="cert-label">소속(과·동)</span>
-          <span class="cert-val" id="certDept">-</span>
+      <article class="cert-frame" aria-labelledby="certTitle">
+        <div class="cert-inner">
+          <div class="cert-band" aria-hidden="true"></div>
+          <div class="cert-watermark" aria-hidden="true">
+            <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <defs>
+                <pattern id="certLattice" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <path d="M22 1 L43 22 L22 43 L1 22 Z" fill="none" stroke="#1B365D" stroke-width="0.8" />
+                  <circle cx="22" cy="22" r="2.2" fill="#C8A96E" />
+                </pattern>
+                <radialGradient id="certFade" cx="50%" cy="45%" r="68%">
+                  <stop offset="0%" stop-color="#fff" stop-opacity="0.9" />
+                  <stop offset="60%" stop-color="#fff" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                </radialGradient>
+                <mask id="certMask">
+                  <rect width="400" height="520" fill="url(#certFade)" />
+                </mask>
+              </defs>
+              <rect width="400" height="520" fill="url(#certLattice)" mask="url(#certMask)" />
+            </svg>
+          </div>
+
+          <div class="cert-body">
+            <div class="cert-top">
+              <span class="cert-no">제 <span id="certId">EDU-00000000-0000</span> 호</span>
+              <span class="cert-badge">
+                <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                이수 완료
+              </span>
+            </div>
+
+            <header class="cert-heading">
+              <h2 class="cert-title" id="certTitle">이 수 확 인 증</h2>
+              <p class="cert-subtitle">사회복무요원 복무교육</p>
+              <div class="cert-ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+            </header>
+
+            <table class="cert-table">
+              <caption class="visually-hidden">이수 정보</caption>
+              <colgroup><col class="cert-col-label" /><col /></colgroup>
+              <tbody>
+                <tr>
+                  <th scope="row">소속(과·동)</th>
+                  <td id="certDept">-</td>
+                </tr>
+                <tr>
+                  <th scope="row">성 명</th>
+                  <td id="certName">-</td>
+                </tr>
+                <tr>
+                  <th scope="row">교육 과정</th>
+                  <td>사회복무요원이 반드시 알아야 할 복무수칙</td>
+                </tr>
+                <tr>
+                  <th scope="row">이수 일시</th>
+                  <td id="certTime">-</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="cert-confirm">위 사람은 전주시 사회복무요원 복무수칙 온라인 교육을 성실히 이수하였음을 확인합니다.</p>
+
+            <p class="cert-date"><span id="certIssueDate">2026년 12월 19일</span></p>
+
+            <footer class="cert-foot">
+              <img class="cert-logo" src="jeonju-logo.png" alt="우리가 특별해지는 도시, 전주! 전주시 로고" width="2282" height="746" />
+              <div class="cert-seal" role="img" aria-label="전주시 복무교육 이수확인 직인">
+                <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <circle cx="50" cy="50" r="46.5" fill="none" stroke="#C0342B" stroke-width="3.4" />
+                  <circle cx="50" cy="50" r="41" fill="none" stroke="#C0342B" stroke-width="1.1" />
+                  <path d="M50 20.5 l2.8 3.4 -2.8 3.4 -2.8 -3.4 z" fill="#C0342B" />
+                  <text x="50" y="47" text-anchor="middle" font-size="17.5" font-weight="800" fill="#C0342B" letter-spacing="0.5">전주시</text>
+                  <text x="50" y="63" text-anchor="middle" font-size="10" font-weight="700" fill="#C0342B" letter-spacing="1.2">복무교육</text>
+                  <text x="50" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="#C0342B" letter-spacing="1.4">이수확인</text>
+                </svg>
+              </div>
+            </footer>
+          </div>
         </div>
-        <div class="cert-row">
-          <span class="cert-label">성명</span>
-          <span class="cert-val" id="certName">-</span>
-        </div>
-        <div class="cert-row">
-          <span class="cert-label">교육 과정</span>
-          <span class="cert-val">사회복무요원 복무수칙</span>
-        </div>
-        <div class="cert-row">
-          <span class="cert-label">이수 일시</span>
-          <span class="cert-val" id="certTime">-</span>
-        </div>
-        <div class="cert-row">
-          <span class="cert-label">확인 번호</span>
-          <span class="cert-val" id="certId">-</span>
-        </div>
-      </div>
+      </article>
 
       <p class="cert-guide no-print">이 화면을 캡처하시거나 아래 <strong>인쇄 / PDF 저장</strong> 버튼으로 확인증을 보관하실 수 있습니다.</p>
 
-      <div class="actions">
-        <button class="btn btn-primary no-print" id="certPrint" type="button">인쇄 / PDF 저장</button>
-        <div class="actions-row no-print">
+      <div class="actions no-print">
+        <button class="btn btn-primary" id="certPrint" type="button">인쇄 / PDF 저장</button>
+        <div class="actions-row">
           <button class="btn btn-secondary" id="rewatchBtn" type="button">다시 시청하기</button>
           <button class="btn btn-secondary" id="newLearnerBtn" type="button">처음으로</button>
         </div>
@@ -465,6 +722,7 @@
     const certName = document.getElementById("certName");
     const certTime = document.getElementById("certTime");
     const certId = document.getElementById("certId");
+    const certIssueDate = document.getElementById("certIssueDate");
     const submitNotice = document.getElementById("submitNotice");
     const certPrint = document.getElementById("certPrint");
     const rewatchBtn = document.getElementById("rewatchBtn");
@@ -649,6 +907,8 @@
       certName.textContent = currentLearner.name;
       certTime.textContent = timeText;
       certId.textContent = id;
+      certIssueDate.textContent =
+        now.getFullYear() + "년 " + pad(now.getMonth() + 1) + "월 " + pad(now.getDate()) + "일";
 
       eduVideo.pause();
       setStep(3);
